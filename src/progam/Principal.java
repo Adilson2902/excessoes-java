@@ -1,50 +1,41 @@
 package progam;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Scanner;
-
 import entities.Reserva;
 import entities.exception.Excessao;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.util.Date;
+import java.util.NoSuchElementException;
+import java.util.Scanner;
 
 public class Principal {
+    private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/uuuu")
+            .withResolverStyle(ResolverStyle.STRICT);
 
-	public static void main(String[] args)  {
-		
-		
-		try {
-			
-		
-		Scanner teclado = new Scanner(System.in);
-		SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+    private static Date data(String texto) {
+        return Date.from(LocalDate.parse(texto, FORMATO).atStartOfDay(ZoneId.systemDefault()).toInstant());
+    }
 
-		System.out.println(" Digite o Quarto ");
-		Integer NumeroQuarto = teclado.nextInt();
-		System.out.println(" Data de Entrada : (dd/mm/aaaa)");
-		Date Entrada = sdf.parse(teclado.next());
-		System.out.println(" Data de Saida : (dd/mm/aaaa)");
-		Date Saida = sdf.parse(teclado.next());
-		
-		
-			Reserva r1 = new Reserva(NumeroQuarto, Entrada, Saida);
-			System.out.println(r1);
-			System.out.println(" Nova Reserva ");
-			System.out.println(" Data de Entrada : (dd/mm/aaaa)");
-			 Entrada = sdf.parse(teclado.next());
-			System.out.println(" Data de Saida : (dd/mm/aaaa)");
-			 Saida = sdf.parse(teclado.next());
-			 r1.Mudan�aDeDatas(Entrada, Saida);
-			System.out.println(r1);
-		
-		teclado.close();
-		}catch(ParseException e) {
-			System.out.println(" Data Invalida");
-		}catch(Excessao e) {
-			System.out.println(" Teste " + e.getMessage());
-		}catch(RuntimeException e) {
-			System.out.println(" Error inesperado");
-		}
-	}
-
+    public static void main(String[] args) {
+        try (Scanner sc = new Scanner(System.in)) {
+            System.out.println("Quarto, entrada e saída (dd/mm/aaaa):");
+            Reserva reserva = new Reserva(Integer.parseInt(sc.next()), data(sc.next()), data(sc.next()));
+            System.out.println(reserva);
+            System.out.println("Para alterar, informe nova entrada e saída. Use 0 para sair.");
+            if (!sc.hasNext()) return;
+            String inicio = sc.next();
+            if ("0".equals(inicio)) return;
+            reserva.MudançaDeDatas(data(inicio), data(sc.next()));
+            System.out.println(reserva);
+        } catch (DateTimeParseException e) {
+            System.err.println("Data inválida. Use dd/mm/aaaa.");
+        } catch (NumberFormatException | NoSuchElementException e) {
+            System.err.println("Informe um quarto inteiro e as duas datas.");
+        } catch (Excessao e) {
+            System.err.println(e.getMessage());
+        }
+    }
 }

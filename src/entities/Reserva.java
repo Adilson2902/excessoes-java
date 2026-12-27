@@ -1,63 +1,56 @@
 package entities;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.concurrent.TimeUnit;
-
 import entities.exception.Excessao;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
 
 public class Reserva {
-   private Integer NumerodoQuarto;
-   private Date entrada;
-   private Date Saida;
-   private static SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-   private Date Atual = new Date();
-public Reserva(Integer numerodoQuarto, Date entrada, Date saida)  {
-	if(!saida.after(entrada)) {
-		throw new Excessao ( " Error ");
-	}
-	NumerodoQuarto = numerodoQuarto;
-	this.entrada = entrada;
-	Saida = saida;
-}
-public Integer getNumerodoQuarto() {
-	return NumerodoQuarto;
-}
-public void setNumerodoQuarto(Integer numerodoQuarto) {
-	NumerodoQuarto = numerodoQuarto;
-}
-public Date getEntrada() {
-	return entrada;
-}
+    private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/uuuu");
+    private final ZoneId zona = ZoneId.systemDefault();
+    private Integer numeroDoQuarto;
+    private LocalDate entrada;
+    private LocalDate saida;
 
-public Date getSaida() {
-	return Saida;
-}
+    public Reserva(Integer numeroDoQuarto, Date entrada, Date saida) {
+        this.numeroDoQuarto = validarQuarto(numeroDoQuarto);
+        atualizar(entrada, saida, false);
+    }
 
-public long duração() {
-	long tempo =  Saida.getTime() - entrada.getTime();
-	return TimeUnit.DAYS.convert(tempo,TimeUnit.MILLISECONDS);
-}
+    public Integer getNumerodoQuarto() { return numeroDoQuarto; }
 
-public void MudançaDeDatas(Date Entrada,Date Saida) {
-	
-	if(Entrada.before(Atual) || Saida.before(Atual)) {
-		throw new Excessao( " Data Invalida");
-	}else if(!Saida.after(Entrada)) {
-		throw new Excessao ( " Error ");
-	}
-	
-	this.entrada = Entrada;
-	this.Saida = Saida;
+    public void setNumerodoQuarto(Integer numero) { numeroDoQuarto = validarQuarto(numero); }
 
-}
+    private static int validarQuarto(Integer numero) {
+        if (numero == null || numero <= 0) throw new Excessao("NÃºmero do quarto invÃ¡lido.");
+        return numero;
+    }
 
+    // A API mantÃ©m Date por compatibilidade. A estadia Ã© medida em noites do calendÃ¡rio.
+    public Date getEntrada() { return Date.from(entrada.atStartOfDay(zona).toInstant()); }
+    public Date getSaida() { return Date.from(saida.atStartOfDay(zona).toInstant()); }
+    public long duraÃ§Ã£o() { return ChronoUnit.DAYS.between(entrada, saida); }
 
-@Override
-public String toString() {
-	return "Reserva [NumerodoQuarto=" + NumerodoQuarto + ", entrada=" + sdf.format(entrada) + ", Saida=" +sdf.format( Saida )+ "] , Duração : "+duração();
-}
+    public void MudanÃ§aDeDatas(Date novaEntrada, Date novaSaida) {
+        atualizar(novaEntrada, novaSaida, true);
+    }
 
-   
-   
+    private void atualizar(Date inicio, Date fim, boolean alteracao) {
+        if (inicio == null || fim == null) throw new Excessao("Informe as duas datas.");
+        LocalDate de = inicio.toInstant().atZone(zona).toLocalDate();
+        LocalDate ate = fim.toInstant().atZone(zona).toLocalDate();
+        if (!ate.isAfter(de)) throw new Excessao("A saÃ­da precisa ser posterior Ã  entrada.");
+        if (alteracao && de.isBefore(LocalDate.now(zona))) {
+            throw new Excessao("A nova entrada nÃ£o pode estar no passado.");
+        }
+        entrada = de;
+        saida = ate;
+    }
+
+    @Override public String toString() {
+        return "Quarto " + numeroDoQuarto + " | " + FORMATO.format(entrada) + " a "
+                + FORMATO.format(saida) + " | Noites: " + duraÃ§Ã£o();
+    }
 }
