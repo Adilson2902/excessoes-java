@@ -20,3 +20,13 @@ java -cp out progam.Principal
 ## Como conferir
 
 Experimente o quarto 12 com duas datas futuras no formato `dd/MM/aaaa`. Inverta as datas na segunda execução e observe a mensagem de validação.
+
+## Agenda de quartos
+
+Audite reservas por quarto, descubra choques de datas e estime a ocupação do período.
+
+Baixe o repositório e abra [o painel local](agenda/index.html) no navegador. O exemplo já vem preenchido. Uma reserva por linha, como 12;2027-03-01;2027-03-04. A janela começa na data de referência. Use **Fixar referência**, altere os parâmetros e clique em **Analisar** para comparar os indicadores.
+
+A saída libera o quarto no mesmo dia. A taxa considera apenas os quartos informados e conta dias coincidentes uma vez. A receita bruta inclui conflitos. Até 500 reservas. A análise roda localmente e não altera a aplicação. Use dados fictícios. O CSV respeita a busca e a ordenação. O JSON inclui toda a entrada e os parâmetros.
+
+Para testar o cálculo com Node.js 18 ou superior, execute `node --test agenda/agenda.test.cjs`.
