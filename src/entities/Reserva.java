@@ -33,6 +33,18 @@ public class Reserva {
     public Date getSaida() { return Date.from(saida.atStartOfDay(zona).toInstant()); }
     public long duração() { return ChronoUnit.DAYS.between(entrada, saida); }
 
+    // Dias de saída estão livres para outra entrada no mesmo quarto.
+    public long noitesEmComum(Reserva outra) {
+        if (outra == null) throw new Excessao("Informe uma reserva.");
+        LocalDate inicio = entrada.isAfter(outra.entrada) ? entrada : outra.entrada;
+        LocalDate fim = saida.isBefore(outra.saida) ? saida : outra.saida;
+        return Math.max(0L, ChronoUnit.DAYS.between(inicio, fim));
+    }
+
+    public boolean conflitaCom(Reserva outra) {
+        return noitesEmComum(outra) > 0 && numeroDoQuarto.equals(outra.numeroDoQuarto);
+    }
+
     public void MudançaDeDatas(Date novaEntrada, Date novaSaida) {
         atualizar(novaEntrada, novaSaida, true);
     }

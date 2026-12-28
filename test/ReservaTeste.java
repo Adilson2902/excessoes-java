@@ -19,6 +19,15 @@ public class ReservaTeste {
         entrada.setTime(0);
         r.getSaida().setTime(0);
         assert r.duração() == 1; // Dia de 23 horas.
+        Reserva longa = new Reserva(12, dia(inicio.minusDays(1)), dia(inicio.plusDays(2)));
+        Reserva seguinte = new Reserva(12, dia(inicio.plusDays(1)), dia(inicio.plusDays(3)));
+        assert longa.conflitaCom(r) && r.noitesEmComum(longa) == 1;
+        assert !r.conflitaCom(seguinte) && seguinte.noitesEmComum(r) == 0;
+        assert seguinte.conflitaCom(longa) && longa.noitesEmComum(seguinte) == 1;
+        longa.setNumerodoQuarto(15);
+        assert !longa.conflitaCom(r) && r.noitesEmComum(longa) == 1;
+        assert longa.noitesEmComum(longa) == 3;
+        try { r.conflitaCom(null); throw new AssertionError(); } catch (Excessao esperado) {}
         LocalDate hoje = LocalDate.now();
         r.MudançaDeDatas(dia(hoje), dia(hoje.plusDays(3)));
         for (int dias : new int[]{-1, 0}) {

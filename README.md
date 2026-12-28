@@ -4,6 +4,12 @@
 
 O programa lê o número do quarto e as datas de entrada e saída. A classe Reserva concentra as regras do intervalo e propaga os erros para o console.
 
+## Detecção de conflitos entre reservas
+
+O método `noitesEmComum` mede a interseção de duas estadias. O método `conflitaCom` exige o mesmo quarto e permite a troca de hóspedes no dia de saída.
+
+Use `javac -encoding UTF-8 -d out -sourcepath src test/ReservaTeste.java && java -ea -cp out ReservaTeste` para executar a suíte local.
+
 ## Por onde começar
 
 - [src/progam/Principal.java](./src/progam/Principal.java)
